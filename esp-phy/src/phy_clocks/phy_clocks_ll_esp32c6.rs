@@ -1,4 +1,16 @@
 pub(crate) fn enable_phy(en: bool) {
+    // The modem state needs these clocks, or its REGDMA stalls on the MAC registers. 6 enables
+    // them in the active and modem states.
+    regs!(MODEM_SYSCON)
+        .clk_conf_power_st()
+        .modify(|_, w| unsafe { w.clk_modem_apb_st_map().bits(6) });
+    regs!(MODEM_LPCON)
+        .clk_conf_power_st()
+        .modify(|_, w| unsafe {
+            w.clk_lp_apb_st_map().bits(6);
+            w.clk_i2c_mst_st_map().bits(6)
+        });
+
     // The PHY owns the front-end clocks. Every radio needs them while the PHY is on, and
     // `phy_wakeup_init` needs them too, so a radio must not gate them while it dozes. They stay on
     // after the first enable: after a modem power-down, the REGDMA restores `clk_conf1` before the
