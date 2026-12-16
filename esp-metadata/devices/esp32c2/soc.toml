@@ -172,6 +172,7 @@ algo = { sha1 = 0, sha224 = 1, sha256 = 2 }
 
 [device.spi_master]
 version = 3
+tx_rejects_one_bit_tail = true
 fifo_size = 64
 support_status = { status = "supported", issue = 6776 }
 has_app_interrupts = true

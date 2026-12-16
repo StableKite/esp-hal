@@ -467,7 +467,7 @@ impl Driver {
     /// Use [`Self::flush_async`] to wait for a transfer that the caller did not start, e.g. the
     /// tail of an earlier operation. Cancelling that wait must not abort the other operation.
     #[cfg_attr(place_spi_master_driver_in_ram, ram)]
-    async fn flush_async_or_abort(&self) {
+    pub(super) async fn flush_async_or_abort(&self) {
         let cancel_on_drop = DropGuard::new((), |_| {
             self.abort_transfer();
             let _ = self.flush();
@@ -483,6 +483,16 @@ impl Driver {
             // wait for bus to be clear
         }
         Ok(())
+    }
+
+    #[cfg_attr(place_spi_master_driver_in_ram, ram)]
+    pub(super) fn start_bit_chunk(&self, chunk: &[u8], remaining: &mut usize) {
+        let bits = (*remaining).min(chunk.len() * 8);
+        let len = (bits - 1) as u32;
+        version::configure_datalen(self, len, len);
+        self.fill_fifo(chunk);
+        self.start_operation();
+        *remaining -= bits;
     }
 
     #[cfg_attr(place_spi_master_driver_in_ram, ram)]

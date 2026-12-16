@@ -870,6 +870,38 @@ impl<'d> Spi<'d, Async> {
         self.driver().transfer_in_place_async(words).await
     }
 
+    /// Transfers exactly `bits` bits in full-duplex mode.
+    ///
+    /// See [`Spi::transfer_bits`] for the buffer format.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::Unsupported`] if the buffer length differs from `bits.div_ceil(8)`
+    /// or the hardware does not support the transfer length.
+    ///
+    /// # Cancellation Safety
+    ///
+    /// Dropping the future aborts the transfer and can block until the bus is idle.
+    /// The peripheral can transmit some bits before the abort.
+    #[instability::unstable]
+    pub async fn transfer_bits_in_place_async(
+        &mut self,
+        words: &mut [u8],
+        mut bits: usize,
+    ) -> Result<(), Error> {
+        if self.use_blocking_transfer(words.len()) {
+            return self.transfer_bits(words, bits);
+        }
+        let _clock = SpiClockGuard::new(self.spi.info());
+        let driver = self.prepare_bit_transfer(words, bits)?;
+        for chunk in words.chunks_mut(FIFO_SIZE) {
+            driver.start_bit_chunk(chunk, &mut bits);
+            driver.flush_async_or_abort().await;
+            driver.read_from_fifo(chunk)?;
+        }
+        Ok(())
+    }
+
     /// Half-duplex read.
     ///
     /// Transfers larger than the hardware FIFO are split into chunks. CS remains asserted across
@@ -1296,6 +1328,49 @@ where
         let _clock = SpiClockGuard::new(self.spi.info());
         self.driver().setup_full_duplex()?;
         self.driver().transfer_in_place(words)
+    }
+
+    fn prepare_bit_transfer(&self, words: &[u8], bits: usize) -> Result<Driver, Error> {
+        if words.len() != bits.div_ceil(8)
+            || (cfg!(spi_master_tx_rejects_one_bit_tail) && bits % 8 == 1)
+            || (cfg!(spi_master_version = "2") && !bits.is_multiple_of(8))
+        {
+            return Err(Error::Unsupported);
+        }
+        let driver = self.driver();
+        driver.setup_full_duplex()?;
+        Ok(driver)
+    }
+
+    /// Transfers exactly `bits` bits in full-duplex mode.
+    ///
+    /// The configured bit order determines which bits of the last byte are valid.
+    /// In MSB-first mode, a 12-bit transfer uses the first byte and bits 7 to 4 of the second.
+    /// The unused receive bits have unspecified values. An empty buffer with zero bits
+    /// generates no clock pulses.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::Unsupported`] if the buffer length differs from `bits.div_ceil(8)`
+    /// or the hardware does not support the transfer length.
+    #[cfg_attr(
+        spi_master_tx_rejects_one_bit_tail,
+        doc = "The transmitter does not support lengths with `bits % 8 == 1`."
+    )]
+    #[cfg_attr(
+        spi_master_version = "2",
+        doc = "The receiver requires a whole number of bytes."
+    )]
+    #[instability::unstable]
+    pub fn transfer_bits(&mut self, words: &mut [u8], mut bits: usize) -> Result<(), Error> {
+        let _clock = SpiClockGuard::new(self.spi.info());
+        let driver = self.prepare_bit_transfer(words, bits)?;
+        for chunk in words.chunks_mut(FIFO_SIZE) {
+            driver.start_bit_chunk(chunk, &mut bits);
+            driver.flush()?;
+            driver.read_from_fifo(chunk)?;
+        }
+        Ok(())
     }
 
     /// Half-duplex read.

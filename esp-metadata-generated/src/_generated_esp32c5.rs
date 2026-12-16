@@ -238,6 +238,9 @@ macro_rules! property {
     ("spi_master.has_dma_segmented_transfer") => {
         true
     };
+    ("spi_master.tx_rejects_one_bit_tail") => {
+        false
+    };
     ("spi_master.has_clk_pre_div") => {
         true
     };
