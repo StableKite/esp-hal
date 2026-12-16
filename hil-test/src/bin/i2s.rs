@@ -1026,6 +1026,7 @@ mod tests {
     #[cfg(any(esp32c3, esp32s3))]
     fn test_i2s_tdm_rx_clock() {
         let (i2s, dma_channel, _) = i2s_instance_resources!(I2S0);
+        let dma_channel: AnyI2sDmaChannel<'_> = dma_channel;
         let driver = I2s::new(
             i2s,
             dma_channel,
