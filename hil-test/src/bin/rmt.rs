@@ -879,6 +879,16 @@ mod tests {
         }
 
         let mut rx = rmt.rx_channel(rx_1!(), RxConfig::default()).unwrap();
+        #[cfg(rmt_has_rx_demodulation)]
+        {
+            let rate = Rate::from_mhz(1);
+            let config = RxConfig::default().with_carrier(carrier.with_frequency(rate));
+            rx.apply_config(&config).unwrap();
+            assert_eq!(
+                rx.apply_config(&config.with_tick_rate(rate)),
+                Err(ConfigError::UnreachableCarrier)
+            );
+        }
         for config in [
             // Longer than the largest idle threshold at the group clock.
             RxConfig::default().with_idle_ns(1_000_000_000),
