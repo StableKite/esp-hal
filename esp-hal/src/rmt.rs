@@ -701,13 +701,13 @@ fn channel_divider(group: Rate, tick_rate: Option<Rate>) -> Result<u16, ConfigEr
     Ok(((group + rate / 2) / rate).clamp(1, 256) as u16)
 }
 
-// Returns the high and low times of a carrier in group clock cycles.
-fn carrier_cycles(group: Rate, carrier: &CarrierConfig) -> Result<(u16, u16), ConfigError> {
+// Returns the high and low times of a carrier in clock cycles.
+fn carrier_cycles(clock: Rate, carrier: &CarrierConfig) -> Result<(u16, u16), ConfigError> {
     let frequency = carrier.frequency.as_hz();
     if frequency == 0 || carrier.duty_percent > 100 {
         return Err(ConfigError::UnreachableCarrier);
     }
-    let total = group.as_hz() / frequency;
+    let total = clock.as_hz() / frequency;
     let high = total * carrier.duty_percent as u32 / 100;
     let low = total - high;
     match (u16::try_from(high), u16::try_from(low)) {
@@ -770,7 +770,7 @@ fn apply_rx_config(
     #[cfg(rmt_has_rx_demodulation)]
     let carrier = config
         .carrier
-        .map(|carrier| carrier_cycles(group, &carrier).map(|cycles| (carrier.level, cycles)))
+        .map(|carrier| carrier_cycles(tick_rate, &carrier).map(|cycles| (carrier.level, cycles)))
         .transpose()?;
 
     raw.set_divider(divider as u8);
