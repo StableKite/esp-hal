@@ -64,6 +64,16 @@ fn configure_tx(i2s: &Info, config: &super::PdmTxConfig) -> Result<(), PdmError>
         w.tx_tdm_ws_width().bits(0)
     });
 
+    #[cfg(i2s_version = "2")]
+    if pcm && !is_mono {
+        use crate::i2s::master::{Channels, DataFormat, UnitConfig};
+
+        let format = UnitConfig::new_tdm_msb()
+            .with_data_format(DataFormat::Data32Channel32)
+            .with_channels(Channels::new(1, 1, None));
+        i2s.set_tx_format(&format, 1);
+    }
+
     if pcm {
         let freq_x10 = (config.slot.hp_cut_off_freq_hz * 10.0) as u32;
         let (param0, param5) = cut_off_coefficients(freq_x10);

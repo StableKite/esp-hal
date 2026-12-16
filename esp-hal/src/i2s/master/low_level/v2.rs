@@ -61,12 +61,7 @@ impl Info {
         Ok(())
     }
 
-    pub(crate) fn configure_tx(&self, config: &UnitConfig) -> Result<(), ConfigError> {
-        let ws_width = config.calculate_ws_width()?;
-        let clocks = config.calculate_clock();
-        self.configure_tx_mclk(config.clock_source, &clocks);
-        self.set_tx_bclk(clocks.bclk_divider);
-
+    pub(crate) fn set_tx_format(&self, config: &UnitConfig, ws_width: u16) {
         self.regs().tx_conf1().modify(|_, w| unsafe {
             w.tx_msb_shift().bit(config.msb_shift);
             #[allow(clippy::useless_conversion)]
@@ -77,6 +72,14 @@ impl Info {
             w.tx_half_sample_bits()
                 .bits((config.data_format.data_bits() * config.channels.count) / 2 - 1)
         });
+    }
+
+    pub(crate) fn configure_tx(&self, config: &UnitConfig) -> Result<(), ConfigError> {
+        let ws_width = config.calculate_ws_width()?;
+        let clocks = config.calculate_clock();
+        self.configure_tx_mclk(config.clock_source, &clocks);
+        self.set_tx_bclk(clocks.bclk_divider);
+        self.set_tx_format(config, ws_width);
 
         self.regs().tx_conf().modify(|_, w| unsafe {
             w.tx_mono().clear_bit();
