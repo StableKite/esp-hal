@@ -995,7 +995,9 @@ impl Channels {
     }
 
     const fn new_impl(count: u8, mut mask: u16, fill: Option<u32>) -> Self {
-        mask &= (1 << count) - 1;
+        if count < 16 {
+            mask &= (1 << count) - 1;
+        }
 
         Self { count, mask, fill }
     }
@@ -2271,6 +2273,9 @@ pub(crate) mod private {
 
             let bclk = rate * channels as u32 * data_bits as u32;
             let mclk = rate * mclk_multiple;
+            // The RX slave needs at least four MCLK cycles per BCLK in full duplex.
+            #[cfg(not(i2s_version = "1"))]
+            let mclk = mclk.max(bclk.saturating_mul(4));
 
             I2sClockDividers::from_frequencies(source_frequency(source), mclk, mclk / bclk)
         }

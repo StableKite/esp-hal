@@ -1023,6 +1023,27 @@ mod tests {
     }
 
     #[test]
+    #[cfg(any(esp32c3, esp32s3))]
+    fn test_i2s_tdm_rx_clock() {
+        let (i2s, dma_channel, _) = i2s_instance_resources!(I2S0);
+        let dma_channel: AnyI2sDmaChannel<'_> = dma_channel;
+        let driver = I2s::new(
+            i2s,
+            dma_channel,
+            TdmConfig::new_tdm_philips()
+                .with_signal_loopback(true)
+                .with_sample_rate(Rate::from_hz(48000))
+                .with_data_format(DataFormat::Data8Channel8)
+                .with_channels(Channels::new(16, u16::MAX, None)),
+        );
+        assert!(driver.is_ok());
+
+        let regs = esp_hal::peripherals::I2S0::regs();
+        assert_eq!(regs.rx_conf1().read().rx_bck_div_num().bits(), 3);
+        assert_eq!(regs.tx_conf1().read().tx_bck_div_num().bits(), 3);
+    }
+
+    #[test]
     #[cfg(all(soc_has_i2s0, not(any(esp32, esp32s2))))]
     fn test_i2s_rx_half_sample_bits_regression_i2s0() {
         let (i2s, dma_channel, _) = i2s_instance_resources!(I2S0);
