@@ -457,6 +457,36 @@ mod tests {
         }
     }
 
+    #[cfg(not(spi_master_version = "2"))]
+    #[test]
+    async fn test_bit_lengths(mut ctx: Context) {
+        #[cfg(pcnt_driver_supported)]
+        let sclk_counter = set_up_pcnt!(ctx, sclk_input);
+
+        assert!(ctx.spi.transfer_bits(&mut [0], 9).is_err());
+        assert!(ctx.spi.transfer_bits(&mut [0, 0], 8).is_err());
+        assert!(ctx.spi.transfer_bits(&mut [], 0).is_ok());
+        #[cfg(spi_master_tx_rejects_one_bit_tail)]
+        assert!(ctx.spi.transfer_bits(&mut [0, 0x80], 9).is_err());
+        let mut data = [0x53, 0xd8];
+        assert!(ctx.spi.transfer_bits(&mut data, 13).is_ok());
+        assert_eq!([data[0], data[1] & 0xf8], [0x53, 0xd8]);
+        #[cfg(pcnt_driver_supported)]
+        assert_eq!(sclk_counter.value(), 13);
+
+        let mut spi = ctx.spi.into_async();
+        let mut data = [0xa5; 81];
+        assert!(
+            spi.transfer_bits_in_place_async(&mut data, 645)
+                .await
+                .is_ok()
+        );
+        assert_eq!(&data[..80], &[0xa5; 80]);
+        assert_eq!(data[80] & 0xf8, 0xa0);
+        #[cfg(pcnt_driver_supported)]
+        assert_eq!(sclk_counter.value(), 13 + 645);
+    }
+
     // Move the asymmetric transfer tests to the `stable` module once PCNT is stable.
     #[test]
     fn test_asymmetric_transfer(mut ctx: Context) {

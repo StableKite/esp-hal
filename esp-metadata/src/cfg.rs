@@ -551,6 +551,9 @@ driver_configs![
                 has_app_interrupts: bool,
                 #[serde(default)]
                 has_dma_segmented_transfer: bool,
+                /// The hardware repeats a bit when the TX length is 8n + 1.
+                #[serde(default)]
+                tx_rejects_one_bit_tail: bool,
                 /// The PCR has a clock pre-divider before the SPI peripheral.
                 #[serde(default)]
                 has_clk_pre_div: bool,

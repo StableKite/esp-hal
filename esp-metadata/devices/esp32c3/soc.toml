@@ -223,6 +223,7 @@ channel_count = 4
 
 [device.spi_master]
 version = 3
+tx_rejects_one_bit_tail = true
 fifo_size = 64
 bit_order_is_bool = true
 support_status = { status = "supported", issue = 6776 }
