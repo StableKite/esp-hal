@@ -1664,7 +1664,20 @@ mod pdm_tx_tests {
 
     #[test]
     #[cfg(any(esp32c3, esp32s3))]
-    fn pdm_stereo_tx_width() {
+    fn pdm_stereo_raw_tx_width() {
+        let (i2s, dma_channel, _, _) = pdm_instance_resources!(I2S0);
+        let tx = PdmTxConfig::new_raw_default(Rate::from_hz(1_024_000), PdmSlotMode::Stereo);
+        let driver = I2s::new_pdm(i2s, dma_channel, PdmConfig::tx_only(tx));
+        assert!(driver.is_ok());
+        let format = esp_hal::peripherals::I2S0::regs().tx_conf1().read();
+        assert_eq!(format.tx_bits_mod().bits(), 15);
+        assert_eq!(format.tx_tdm_chan_bits().bits(), 31);
+        assert_eq!(format.tx_half_sample_bits().bits(), 15);
+    }
+
+    #[test]
+    #[cfg(any(esp32c3, esp32s3))]
+    fn pdm_stereo_pcm_tx_width() {
         let (i2s, dma_channel, _, _) = pdm_instance_resources!(I2S0);
         let tx = PdmTxConfig::new_codec_default(Rate::from_hz(16_000), PdmSlotMode::Stereo);
         let driver = I2s::new_pdm(i2s, dma_channel, PdmConfig::tx_only(tx));

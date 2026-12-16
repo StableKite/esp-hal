@@ -52,27 +52,27 @@ fn configure_tx(i2s: &Info, config: &super::PdmTxConfig) -> Result<(), PdmError>
         .modify(|_, w| unsafe { w.tx_chan_mod().bits(if is_mono { 3 } else { 0 }) });
 
     #[cfg(i2s_version = "2")]
-    {
-        use crate::i2s::master::{Channels, DataFormat, UnitConfig};
+    i2s.regs()
+        .tx_conf1()
+        .modify(|_, w| w.tx_msb_shift().clear_bit());
 
-        let mut format = UnitConfig::new_tdm_msb();
-        if !is_mono {
-            format = format
-                .with_data_format(DataFormat::Data32Channel32)
-                .with_channels(Channels::new(1, 1, None));
-        }
-        i2s.set_tx_format(&format, 1);
-    }
-
-    #[cfg(i2s_version = "3")]
     let slot_bits = if is_mono { 16 } else { 32 };
-    #[cfg(i2s_version = "3")]
     i2s.regs().tx_conf1().modify(|_, w| unsafe {
         w.tx_bits_mod().bits(15);
         w.tx_tdm_chan_bits().bits(slot_bits - 1);
         w.tx_half_sample_bits().bits(15);
         w.tx_tdm_ws_width().bits(0)
     });
+
+    #[cfg(i2s_version = "2")]
+    if pcm && !is_mono {
+        use crate::i2s::master::{Channels, DataFormat, UnitConfig};
+
+        let format = UnitConfig::new_tdm_msb()
+            .with_data_format(DataFormat::Data32Channel32)
+            .with_channels(Channels::new(1, 1, None));
+        i2s.set_tx_format(&format, 1);
+    }
 
     if pcm {
         let freq_x10 = (config.slot.hp_cut_off_freq_hz * 10.0) as u32;
