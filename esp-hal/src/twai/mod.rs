@@ -585,11 +585,8 @@ impl EspTwaiFrame {
         if data_len > 8 || (remote_request & (data_len > 0)) {
             return Err(EspTwaiError::InvalidDataLength(data_len as u8));
         }
-        // Assert that:
-        // - Max DLC is 15
-        // - Data length smaller than 8 must have equal DLC
-        // - Data length equal to 8 hmust ave DLC >= 8
-        if dlc > 15 || ((data_len < 8) & (dlc != data_len)) || ((data_len == 8) & (dlc < 8)) {
+        // For RTR the DLC describes the requested data frame.
+        if dlc > 15 || (!remote_request && data_len != dlc.min(8)) {
             return Err(EspTwaiError::NonCompliantDlc(dlc as u8));
         }
 
@@ -634,6 +631,11 @@ impl EspTwaiFrame {
     /// specified ID and data length (DLC).
     pub fn new_remote(id: impl Into<Id>, dlc: usize) -> Option<Self> {
         Self::new_from_parameters(id.into(), true, false, dlc, &[]).ok()
+    }
+
+    /// Creates a remote request for self-reception.
+    pub fn new_remote_self_reception(id: impl Into<Id>, dlc: usize) -> Option<Self> {
+        Self::new_from_parameters(id.into(), true, true, dlc, &[]).ok()
     }
 
     /// Creates a new `EspTwaiFrame` ready for self-reception with the specified
