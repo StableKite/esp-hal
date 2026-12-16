@@ -1168,6 +1168,25 @@ mod twai {
         }
 
         #[test]
+        fn remote_request_dlc(mut ctx: Context<Blocking>) {
+            for dlc in 0..=8 {
+                let frame = EspTwaiFrame::new_remote(StandardId::ZERO, dlc).unwrap();
+                assert!(frame.is_remote_request());
+                assert!(!frame.is_self_reception());
+                assert_eq!(frame.data_length_code(), dlc);
+                assert!(frame.data().is_empty());
+
+                let frame = EspTwaiFrame::new_remote_self_reception(StandardId::ZERO, dlc).unwrap();
+                block!(ctx.twai.transmit(&frame)).unwrap();
+                let rx = block!(ctx.twai.receive()).unwrap();
+                assert!(rx.is_remote_request());
+                assert_eq!(rx.data_length_code(), dlc);
+                assert!(rx.data().is_empty());
+            }
+            assert!(EspTwaiFrame::new_remote(StandardId::ZERO, 16).is_none());
+        }
+
+        #[test]
         // The receive FIFO holds 64 bytes, four 8-byte standard frames; later
         // frames overrun it. A blocking receiver must see the overrun once
         // and then an empty FIFO, not the same overrun entry for ever.
