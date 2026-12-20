@@ -79,7 +79,7 @@ peripherals = [
     { name = "XTS_AES" },
 
     { name = "ADC1", virtual = true },
-    { name = "BT", virtual = true, interrupts = { rwbt = "RWBT", rwble = "RWBLE", bb = "BT_BB" } },
+    { name = "BT", interrupts = { rwbt = "RWBT", rwble = "RWBLE", bb = "BT_BB" } },
     { name = "FLASH", virtual = true },
     { name = "GPIO_DEDICATED", virtual = true },
     { name = "TSENS", virtual = true, clock_group = "TSENS" },

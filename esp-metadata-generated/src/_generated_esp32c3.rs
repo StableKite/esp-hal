@@ -5494,7 +5494,7 @@ macro_rules! for_each_peripheral {
         "XTS_AES peripheral singleton"] XTS_AES <= XTS_AES() (unstable)));
         _for_each_inner_peripheral!((@ peri_type #[doc = "ADC1 peripheral singleton"]
         ADC1 <= virtual() (unstable))); _for_each_inner_peripheral!((@ peri_type #[doc =
-        "BT peripheral singleton"] BT <= virtual(BT_BB : { bind_bb_interrupt,
+        "BT peripheral singleton"] BT <= BT(BT_BB : { bind_bb_interrupt,
         enable_bb_interrupt, disable_bb_interrupt }, RWBLE : { bind_rwble_interrupt,
         enable_rwble_interrupt, disable_rwble_interrupt }, RWBT : { bind_rwbt_interrupt,
         enable_rwbt_interrupt, disable_rwbt_interrupt }) (unstable)));
@@ -5774,7 +5774,7 @@ macro_rules! for_each_peripheral {
         disable_peri_interrupt }) (unstable)), (@ peri_type #[doc =
         "XTS_AES peripheral singleton"] XTS_AES <= XTS_AES() (unstable)), (@ peri_type
         #[doc = "ADC1 peripheral singleton"] ADC1 <= virtual() (unstable)), (@ peri_type
-        #[doc = "BT peripheral singleton"] BT <= virtual(BT_BB : { bind_bb_interrupt,
+        #[doc = "BT peripheral singleton"] BT <= BT(BT_BB : { bind_bb_interrupt,
         enable_bb_interrupt, disable_bb_interrupt }, RWBLE : { bind_rwble_interrupt,
         enable_rwble_interrupt, disable_rwble_interrupt }, RWBT : { bind_rwbt_interrupt,
         enable_rwbt_interrupt, disable_rwbt_interrupt }) (unstable)), (@ peri_type #[doc
