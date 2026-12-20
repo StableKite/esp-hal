@@ -133,7 +133,7 @@ ufmt-write               = { version = "0.1", optional = true }
 # corresponding feature.
 esp32   = { version = "0.43", features = ["critical-section"], optional = true }
 esp32c2 = { version = "0.32", features = ["critical-section"], optional = true }
-esp32c3 = { version = "0.35", git = "https://github.com/StableKite/esp-pacs.git", rev = "68819a940a434c5b99197cbcc60582f1a1ce55ca", features = ["critical-section"], optional = true }
+esp32c3 = { version = "0.35", git = "https://github.com/StableKite/esp-pacs.git", rev = "e08da049914af662568290a17b59380e0604edc3", features = ["critical-section"], optional = true }
 esp32c5 = { version = "0.5",  features = ["critical-section"], optional = true }
 esp32c6 = { version = "0.26", features = ["critical-section"], optional = true }
 esp32c61 = { version = "0.6", features = ["critical-section"], optional = true }
