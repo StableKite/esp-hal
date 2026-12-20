@@ -40,6 +40,7 @@ peripherals = [
     { name = "APB_SARADC", clock_group = "ADC" },
     { name = "ASSIST_DEBUG" },
     { name = "BB" },
+    { name = "BTBB" },
     { name = "DMA" },
     { name = "DS" },
     { name = "EFUSE", hidden = true },
