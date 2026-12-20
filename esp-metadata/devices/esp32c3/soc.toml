@@ -39,6 +39,7 @@ peripherals = [
     { name = "APB_CTRL" },
     { name = "APB_SARADC", clock_group = "ADC" },
     { name = "ASSIST_DEBUG" },
+    { name = "AGC" },
     { name = "BB" },
     { name = "BTBB" },
     { name = "DMA" },
