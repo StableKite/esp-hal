@@ -172,6 +172,11 @@ macro_rules! create_peripheral {
     };
 }
 
+#[cfg(all(esp32s3, feature = "esp32s3-radio"))]
+mod radio_s3;
+#[cfg(all(esp32s3, feature = "esp32s3-radio"))]
+pub use radio_s3::{WIFI_AGC, WIFI_BB, WIFI_CLK, WIFI_FE, WIFI_I2C, WIFI_NRX, WIFI_SLOTS};
+
 for_each_peripheral! {
     // Define stable peripheral singletons
     (@peri_type $(#[$meta:meta])* $name:ident <= $from_pac:tt $interrupts:tt) => {

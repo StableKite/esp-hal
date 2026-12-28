@@ -133,14 +133,14 @@ ufmt-write               = { version = "0.1", optional = true }
 # corresponding feature.
 esp32   = { version = "0.43", features = ["critical-section"], optional = true }
 esp32c2 = { version = "0.32", features = ["critical-section"], optional = true }
-esp32c3 = { version = "0.35", git = "https://github.com/StableKite/esp-pacs.git", rev = "bf5744bc7330c882860d062b888ea336ea76da4f", features = ["critical-section"], optional = true }
+esp32c3 = { version = "0.35", git = "https://github.com/StableKite/esp-pacs.git", rev = "8fe10f8f1589de29a4a59e1925646719518c3543", features = ["critical-section"], optional = true }
 esp32c5 = { version = "0.5",  features = ["critical-section"], optional = true }
 esp32c6 = { version = "0.26", features = ["critical-section"], optional = true }
 esp32c61 = { version = "0.6", features = ["critical-section"], optional = true }
 esp32h2 = { version = "0.22", features = ["critical-section"], optional = true }
 esp32h4 = { version = "0.1",  features = ["critical-section"], optional = true }
 esp32s2 = { version = "0.34", features = ["critical-section"], optional = true }
-esp32s3 = { version = "0.38", features = ["critical-section"], optional = true }
+esp32s3 = { version = "0.38", git = "https://github.com/StableKite/esp-pacs.git", rev = "8fe10f8f1589de29a4a59e1925646719518c3543", features = ["critical-section"], optional = true }
 esp32s31 = { version = "0.4", features = ["critical-section"], optional = true }
 esp32p4 = { version = "0.5",  features = ["critical-section"], optional = true }
 
@@ -163,6 +163,9 @@ static_cell = "2"
 
 [features]
 default = ["rt", "exception-handler", "float-save-restore"]
+
+## Register access to the shared ESP32-S3 radio blocks without the RISC-V runtime.
+esp32s3-radio = ["esp32s3", "unstable", "esp32s3/radio"]
 
 # These features are considered private and unstable. They are not covered by
 # semver guarantees and may change or be removed without notice.
