@@ -9,3 +9,5 @@ create_peripheral!(#[doc = "Wi-Fi receiver setup."] WIFI_NRX <= NRX());
 create_peripheral!(#[doc = "Wi-Fi baseband configuration."] WIFI_AGC <= AGC());
 create_peripheral!(#[doc = "Wi-Fi MAC queue registers."] WIFI_SLOTS <= WIFI());
 create_peripheral!(#[doc = "Wi-Fi front end gates."] WIFI_FE <= FE());
+create_peripheral!(#[doc = "Bluetooth LE link controller."] BLE_LINK <= BT());
+create_peripheral!(#[doc = "Bluetooth LE baseband."] BLE_BB <= BTBB());
